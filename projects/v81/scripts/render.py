@@ -574,18 +574,6 @@ def draw_broll(to):
         w = sm((to - BRO[i][0]) / 0.35); fr = (br_frame(i - 1, to).astype(np.float32) * (1 - w) + fr.astype(np.float32) * w).astype(np.uint8)
     g = np.linspace(0, 1, PH)[:, None, None]; fr = (fr.astype(np.float32) * (1 - 0.35 * np.clip((g - 0.55) / 0.45, 0, 1) ** 1.5)).astype(np.uint8)
     pil = Image.fromarray(fr).convert("RGBA")
-    chips = []
-    for t0, n, c, st, pn in BRO:
-        if c: chips.append((t0 + 0.15, (BRO[BRO.index((t0, n, c, st, pn)) + 1][0] if BRO.index((t0, n, c, st, pn)) + 1 < len(BRO) else 999), c, st))
-    for a, b, c, st in CHIPS: chips.append((s2o(a), s2o(b) if b < 90 else 999, c, st))
-    for t0, t1, c, st in chips:
-        if t0 <= to < t1:
-            spr = chip_sprite(c, st); p = to - t0; q = t1 - to
-            a_ = sm(p / 0.25) * sm(q / 0.2); k_ = 0.85 + 0.15 * spring(min(p / 0.6, 1.5))
-            s2 = spr.resize((int(spr.size[0] * k_), int(spr.size[1] * k_)), Image.BILINEAR)
-            if a_ < 1: s2.putalpha(s2.getchannel("A").point(lambda v: int(v * a_)))
-            y = int(560 - s2.size[1] / 2 + 30 * (1 - eo(min(p / 0.4, 1))))
-            pil.alpha_composite(s2, (W // 2 - s2.size[0] // 2, y))
     return np.array(pil.convert("RGB"))
 
 # ---------------- end card ----------------
