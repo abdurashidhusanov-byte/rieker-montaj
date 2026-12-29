@@ -1,0 +1,48 @@
+# Source footage, renders and working media (too big / build output)
+projects/*/src/
+projects/*/out/
+projects/*/work/
+projects/*/qc/
+projects/*/dl/
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.mp3
+*.m4a
+*.aac
+*.wav
+*.raw
+*.npy
+*.npz
+*.zip
+*.tgz
+*.log
+__pycache__/
+*.pyc
+# Large generated originals (resized .jpg copies are kept)
+projects/*/broll/*.png
+# Scraped third-party Instagram pages and screenshots
+projects/nv/ref/
+projects/aj/ref/
+# Intermediate frame dumps
+projects/*/cache/st/
+projects/*/cache/masks/
+# Installed font package (only the .ttf files are needed)
+projects/nv/fonts/package/
+# Secrets, just in case
+.env
+*.env
+# QC frame grabs and contact sheets
+projects/*/cache/*.jpg
+projects/*/cache/*.png
+# Reference frames from other creators' videos
+projects/aj/assets/ref_*.png
+# Private: Drive file IDs of raw footage, internal meeting transcript
+projects/ny/ids.txt
+projects/gm/plan/files.txt
+projects/gm/cache/asr*.json
+projects/gm/page/
+# B-roll photos of unclear origin (AI-generated v81 b-roll is kept)
+projects/t2/broll/
+projects/t3/broll/
