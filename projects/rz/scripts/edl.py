@@ -10,6 +10,14 @@ EN="Okay.[261.00-261.16] Hi.[261.44-261.56] Hello.[261.96-262.40] What[262.64-26
 import re
 enw=[(float(a),float(b)) for a,b in re.findall(r"\[([\d.]+)-([\d.]+)\]",EN)]
 W["g_160523"]=[w for w in W["g_160523"] if not 261<=w[0]<284]+enw
+W2={}
+cur=None
+for line in open("cache/words2.txt"):
+    if line.startswith("=="): cur=line.split()[1]; continue
+    for a,b in re.findall(r"\[([\d.]+)-([\d.]+)\]",line): W2.setdefault(cur,[]).append((float(a),float(b)))
+for k,v in W2.items():
+    lo=min(x[0] for x in v); hi=max(x[1] for x in v)
+    W[k]=[w for w in W[k] if not any(a-0.5<=w[0]<=b+0.5 for a,b in [(lo,hi)])]+v
 AUD={}
 def env(src):
     if src not in AUD:
@@ -45,14 +53,13 @@ for pi,(src,a,b,shots,tag) in enumerate(P):
 # merge tiny shot fragments
 i=0
 while i<len(edl):
-    e=edl[i]
-    if e[2]-e[1]<0.6 and len(edl)>1:
-        nb=[j for j in (i-1,i+1) if 0<=j<len(edl) and edl[j][4]==e[4]]
-        if nb:
-            j=nb[0]; e[3]=edl[j][3]
-            if j==i-1 and abs(edl[j][2]-e[1])<0.03: edl[j][2]=e[2]; edl.pop(i); continue
-            if j==i+1 and abs(edl[j][1]-e[2])<0.03: edl[j][1]=e[1]; edl.pop(i); continue
-    i+=1
+    e=edl[i]; done=False
+    if e[2]-e[1]<0.6:
+        for j in (i+1,i-1):
+            if 0<=j<len(edl) and edl[j][4]==e[4]:
+                if j==i-1 and abs(edl[j][2]-e[1])<0.03: edl[j][2]=e[2]; edl.pop(i); done=True; break
+                if j==i+1 and abs(edl[j][1]-e[2])<0.03: edl[j][1]=e[1]; edl.pop(i); done=True; break
+    if not done: i+=1
 # quantize to frames
 t=0;out=[]
 for src,x0,x1,s,pi in edl:

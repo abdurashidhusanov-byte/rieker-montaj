@@ -26,10 +26,11 @@ def wrap(words,maxw):
         if lines[-1] and F1.getlength(t)>maxw: lines.append([w])
         else: lines[-1].append(w)
     return lines
-def sub_sprite(text,keys):
+FT=font("Inter-Bold.otf",46)
+def sub_sprite(text,keys,tr=None):
     words=text.split(); lines=wrap(words,860)
-    lh=96; pad=40
-    im=Image.new("RGBA",(W,len(lines)*lh+2*pad),(0,0,0,0)); d=ImageDraw.Draw(im)
+    lh=96; pad=40; th=70 if tr else 0
+    im=Image.new("RGBA",(W,len(lines)*lh+2*pad+th),(0,0,0,0)); d=ImageDraw.Draw(im)
     sh=Image.new("RGBA",im.size,(0,0,0,0)); ds=ImageDraw.Draw(sh)
     for li,ln in enumerate(lines):
         tw=F1.getlength(" ".join(ln)); x=(W-tw)/2; y=pad+li*lh
@@ -40,13 +41,17 @@ def sub_sprite(text,keys):
             ds.text((x+4,y+6),w,font=F1,fill=(0,0,0,160))
             d.text((x,y),w,font=F1,fill=WHITE,stroke_width=0 if key else 5,stroke_fill=(0,0,0,255))
             x+=ww+F1.getlength(" ")
+    if tr:
+        y=pad+len(lines)*lh+6; tw=FT.getlength(tr)
+        d.rounded_rectangle([(W-tw)/2-18,y-6,(W+tw)/2+18,y+58],radius=12,fill=(0,0,0,150))
+        d.text(((W-tw)/2,y),tr,font=FT,fill=(255,222,60))
     sh=sh.filter(ImageFilter.GaussianBlur(6))
     return Image.alpha_composite(sh,im)
 SUBS=[]
-for src,a,b,t,k in SUB:
+for src,a,b,t,k,tr in SUB:
     o0=g2o(src,a,True); o1=g2o(src,b,False)
     if o0 is None or o1 is None or o1<=o0: print("skip",t); continue
-    SUBS.append([o0-0.06,o1,sub_sprite(t,k)])
+    SUBS.append([o0-0.06,o1,sub_sprite(t,k,tr)])
 SUBS.sort(key=lambda s:s[0])
 for i in range(len(SUBS)-1):   # no overlap, hold until next if gap small
     if SUBS[i+1][0]-SUBS[i][1]<0.35: SUBS[i][1]=SUBS[i+1][0]
@@ -73,7 +78,7 @@ def badge():
     d.text(((s+40-tw)/2,s+40),t,font=f2,fill=WHITE,stroke_width=5,stroke_fill=(0,0,0))
     return im
 BADGE=badge()
-win=[p for p in P if p[4]=="win39"][0]; B0=g2o(win[0],270.10); B1=B0+2.6
+win=[p for p in P if p[4]=="win39"][0]; B0=g2o(win[0],270.10); B1=B0+3.0
 # ---------- end card
 LOGO=Image.open("plan/rieker_mark_white.png").convert("RGBA")
 def endcard(t,last):
@@ -116,7 +121,7 @@ for fi in range(NV+NE):
                 k=ease((t-s0)/0.16); sc=0.88+0.12*k
                 spr=sp.resize((int(sp.width*sc),int(sp.height*sc))) if sc<0.999 else sp
                 if k<1: spr=spr.copy(); spr.putalpha(Image.eval(spr.getchannel("A"),lambda v:int(v*k)))
-                y=1470-spr.height//2+int(14*(1-k))
+                y=min(1470-spr.height//2,1640-spr.height)+int(14*(1-k))
                 im.alpha_composite(spr,((W-spr.width)//2,y)); break
         if B0<=t<B1:
             k=spring((t-B0)/0.55); a=1 if t<B1-0.3 else (B1-t)/0.3
